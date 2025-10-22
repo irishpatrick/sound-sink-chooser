@@ -1,0 +1,23 @@
+# https://taskfile.dev
+
+version: '3'
+
+vars:
+  GREETING: Hello, World!
+  INSTALL_PREFIX: /usr/local
+  EXEC_NAME: myswaymixer
+
+tasks:
+  default:
+    cmds:
+      - echo "{{.GREETING}}"
+    silent: true
+
+  build:
+    cmds:
+      - flutter build linux --release
+
+  install:
+    deps: [build]
+    cmds:
+      - sudo rsync -av ./build/linux/x64/release/bundle/* {{.INSTALL_PREFIX}}/bin/{{.EXEC_NAME}}

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mixer/device_list.dart';
 import 'package:mixer/instance_mutex.dart';
@@ -31,7 +32,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Flutter Demo',
       theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.grey, brightness: .dark),
+        colorScheme: .fromSeed(seedColor: Colors.deepPurple, brightness: .dark),
       ),
       home: const MyHomePage(),
     );
@@ -49,9 +50,11 @@ class _MyHomePageState extends State<MyHomePage> with WindowListener {
   @override
   void initState() {
     windowManager.addListener(this);
-    if (!InstanceMutex.lock()) {
-      print('instance already running, exiting.');
-      exit(0);
+    if (kReleaseMode) {
+      if (!InstanceMutex.lock()) {
+        print('instance already running, exiting.');
+        exit(0);
+      }
     }
     super.initState();
   }

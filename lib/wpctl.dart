@@ -30,12 +30,36 @@ class Device {
     var name = entry
         .substring(entry.indexOf('.') + 1, entry.indexOf('[vol:') - 1)
         .trim();
-    return Device(id: id, name: name, active: isActive);
+
+    var params = entry.substring(entry.indexOf('[vol:'));
+    var volFrac = params.substring(5, params.length - 1);
+    var vol = double.parse(volFrac);
+    return Device(id: id, name: name, active: isActive, volume: vol);
   }
 
   @override
   String toString() {
-    return 'Device(id: "$id", name: "$name", active: "$active")';
+    return 'Device(id: "$id", name: "$name", active: "$active", volume: $volume)';
+  }
+
+  static Device? findActiveDevice(List<Device> devices) {
+    var active = devices.reduce((v, e) {
+      if (v.active) {
+        return v;
+      }
+
+      if (e.active) {
+        return e;
+      }
+
+      return v;
+    });
+
+    if (active.active) {
+      return active;
+    }
+
+    return null;
   }
 }
 
@@ -64,6 +88,21 @@ class WpCtl {
   static Future<void> setSink(String id) async {
     try {
       var result = await Process.run('wpctl', ['set-default', id]);
+      if (result.exitCode != 0) {
+        throw ExternalToolException('wpctl exited with ${result.exitCode}');
+      }
+    } on ProcessException catch (e, _) {
+      throw ExecNotFoundException('wpctl');
+    }
+  }
+
+  static Future<void> setSinkVolume(String id, double volume) async {
+    try {
+      var result = await Process.run('wpctl', [
+        'set-volume',
+        id,
+        volume.toString(),
+      ]);
       if (result.exitCode != 0) {
         throw ExternalToolException('wpctl exited with ${result.exitCode}');
       }

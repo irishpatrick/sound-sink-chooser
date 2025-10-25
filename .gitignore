@@ -1,6 +1,9 @@
 build/*
 .vscode/*
 .idea/*
+.dart_tool/*
+
+.flutter-plugins-dependencies
 
 .DS_Store
 Session.vim
